@@ -1,0 +1,357 @@
+import 'package:flutter/material.dart';
+
+class CalculatorScreen extends StatefulWidget {
+  const CalculatorScreen({super.key});
+
+  @override
+  State<CalculatorScreen> createState() => _CalculatorScreenState();
+}
+
+class _CalculatorScreenState extends State<CalculatorScreen> {
+  String _display = "0";
+  String _firstNumber = "";
+  String _operation = "";
+  bool _isNewNumber = true;
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Calculator Apps"),
+        centerTitle: true,
+        backgroundColor: Colors.orange,
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey[300]!),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    _operation.isNotEmpty ? "$_firstNumber $_operation" : "",
+                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _display,
+                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Expanded(
+              child: Column(
+                children: [
+                  //Row-1
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Expanded(child: _builButton("C", Colors.red, _clear)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton("CE", Colors.red, _clearEntry),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton("±", Colors.orange, _changeSign),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton(
+                            "÷",
+                            Colors.orange,
+                            () => _setOperation("÷"),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _builButton(
+                            "7",
+                            Colors.grey[300]!,
+                            () => _addDigit("7"),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton(
+                            "8",
+                            Colors.grey[300]!,
+                            () => _addDigit("8"),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton(
+                            "9",
+                            Colors.grey[300]!,
+                            () => _addDigit("9"),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton(
+                            "×",
+                            Colors.orange,
+                            () => _setOperation("×"),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _builButton(
+                            "4",
+                            Colors.grey[300]!,
+                            () => _addDigit("4"),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton(
+                            "5",
+                            Colors.grey[300]!,
+                            () => _addDigit("5"),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton(
+                            "6",
+                            Colors.grey[300]!,
+                            () => _addDigit("6"),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton(
+                            "-",
+                            Colors.orange,
+                            () => _setOperation("-"),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _builButton(
+                            "1",
+                            Colors.grey[300]!,
+                            () => _addDigit("1"),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton(
+                            "2",
+                            Colors.grey[300]!,
+                            () => _addDigit("2"),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton(
+                            "3",
+                            Colors.grey[300]!,
+                            () => _addDigit("3"),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton(
+                            "+",
+                            Colors.orange,
+                            () => _setOperation("+"),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(height: 8),
+
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: _builButton(
+                            "0",
+                            Colors.grey[300]!,
+                            () => _addDigit("0"),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton(
+                            ".",
+                            Colors.grey[300]!,
+                            _addDecimal,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _builButton("=", Colors.green, _calculate),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _builButton(String text, Color color, VoidCallback onPressed) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: color == Colors.grey[300]
+            ? Colors.black
+            : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      child: (Text(
+        text,
+        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+      )),
+    );
+  }
+
+  void _clear() {
+    setState(() {
+      _display = "0";
+      _firstNumber = "";
+      _operation = "";
+      _isNewNumber = true;
+    });
+  }
+
+  void _clearEntry() {
+    setState(() {
+      _display = "0";
+      _isNewNumber = true;
+    });
+  }
+
+  void _changeSign() {
+    setState(() {
+      if (_display != '0') {
+        if (_display.startsWith('-')) {
+          _display = _display.substring(1);
+        } else {
+          _display = '-$_display';
+        }
+      }
+    });
+  }
+
+  void _setOperation(String operation) {
+    setState(() {
+      _firstNumber = _display;
+      _operation = operation;
+      _isNewNumber = true;
+    });
+  }
+
+  void _addDigit(String digit) {
+    setState(() {
+      if (_isNewNumber) {
+        _display = digit;
+        _isNewNumber = false;
+      } else {
+        if (_display == "0") {
+          _display = digit;
+        } else {
+          _display += digit;
+        }
+      }
+    });
+  }
+
+  void _addDecimal() {
+    setState(() {
+      if (_isNewNumber) {
+        _display = "0.";
+        _isNewNumber = false;
+      } else if (!_display.contains(".")) {
+        _display += ".";
+      }
+    });
+  }
+
+  void _calculate() {
+    if (_firstNumber.isNotEmpty && _operation.isNotEmpty) {
+      setState(() {
+        double first = double.parse(_firstNumber);
+        double second = double.parse(_display);
+        double result = 0;
+
+        switch (_operation) {
+          case "+":
+            result = first + second;
+            break;
+          case "-":
+            result = first - second;
+            break;
+          case "×":
+            result = first * second;
+            break;
+
+          case "÷":
+            if (second != 0) {
+              result = first / second;
+            } else {
+              _display = "Error";
+              _isNewNumber = false;
+              _firstNumber = "";
+              _operation = "";
+              return;
+            }
+            break;
+        }
+        _display = result.toString();
+        if (_display.endsWith(".0")) {
+          _display = _display.substring(0, _display.length - 2);
+        }
+
+        _firstNumber = "";
+        _operation = "";
+        _isNewNumber = true;
+      });
+    }
+  }
+}
